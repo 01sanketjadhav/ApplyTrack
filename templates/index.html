@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ApplyTrack - Job & Internship Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 25px auto; padding: 20px; background: #f4f6f9; color: #2c3e50; }
+        h1 { text-align: center; margin-bottom: 20px; }
+        .stats { display: flex; gap: 12px; margin-bottom: 20px; text-align: center; }
+        .card { flex: 1; color: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .card h2 { margin: 0; font-size: 28px; }
+        .card p { margin: 5px 0 0 0; font-size: 14px; }
+        .blue { background: #3498db; }
+        .orange { background: #f39c12; }
+        .green { background: #27ae60; }
+        .red { background: #e74c3c; }
+        .box { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 18px; display: flex; gap: 10px; }
+        input, select, button { padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+        input { flex: 1; }
+        .btn-add { background: #27ae60; color: white; border: none; cursor: pointer; font-weight: bold; }
+        .btn-search { background: #2c3e50; color: white; border: none; cursor: pointer; font-weight: bold; }
+        .btn-reset { background: #95a5a6; color: white; text-decoration: none; padding: 10px 14px; border-radius: 5px; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; }
+        th { background: #2c3e50; color: white; }
+        .del-btn { color: #e74c3c; text-decoration: none; font-weight: bold; }
+        .empty { text-align: center; color: #7f8c8d; padding: 20px; }
+    </style>
+</head>
+<body>
+
+    <h1>🚀 ApplyTrack</h1>
+
+    <!-- Dashboard Cards -->
+    <div class="stats">
+        <div class="card blue"><h2>{{ total }}</h2><p>Total Applied</p></div>
+        <div class="card orange"><h2>{{ interviews }}</h2><p>Interviews</p></div>
+        <div class="card green"><h2>{{ selected }}</h2><p>Selected</p></div>
+        <div class="card red"><h2>{{ rejected }}</h2><p>Rejected</p></div>
+    </div>
+
+    <!-- Add Application Form -->
+    <form class="box" action="/add" method="POST">
+        <input type="text" name="company" placeholder="Company Name (e.g. TCS)" required>
+        <input type="text" name="role" placeholder="Role (e.g. Python Intern)" required>
+        <select name="status">
+            <option value="Applied">Applied</option>
+            <option value="Interview">Interview</option>
+            <option value="Selected">Selected</option>
+            <option value="Rejected">Rejected</option>
+        </select>
+        <button class="btn-add" type="submit">+ Add</button>
+    </form>
+
+    <!-- Search & Filter Form -->
+    <form class="box" action="/" method="GET">
+        <input type="text" name="search" value="{{ search }}" placeholder="Search by company or role...">
+        <select name="status">
+            <option value="All" {% if filter_status == 'All' %}selected{% endif %}>All Status</option>
+            <option value="Applied" {% if filter_status == 'Applied' %}selected{% endif %}>Applied</option>
+            <option value="Interview" {% if filter_status == 'Interview' %}selected{% endif %}>Interview</option>
+            <option value="Selected" {% if filter_status == 'Selected' %}selected{% endif %}>Selected</option>
+            <option value="Rejected" {% if filter_status == 'Rejected' %}selected{% endif %}>Rejected</option>
+        </select>
+        <button class="btn-search" type="submit">Filter</button>
+        <a class="btn-reset" href="/">Reset</a>
+    </form>
+
+    <!-- Applications Table -->
+    <table>
+        <tr>
+            <th>Company</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+        {% for app in applications %}
+        <tr>
+            <td>{{ app[1] }}</td>
+            <td>{{ app[2] }}</td>
+            <td>
+                <form action="/update/{{ app[0] }}" method="POST" style="margin: 0;">
+                    <select name="status" onchange="this.form.submit()">
+                        <option value="Applied" {% if app[3] == 'Applied' %}selected{% endif %}>Applied</option>
+                        <option value="Interview" {% if app[3] == 'Interview' %}selected{% endif %}>Interview</option>
+                        <option value="Selected" {% if app[3] == 'Selected' %}selected{% endif %}>Selected</option>
+                        <option value="Rejected" {% if app[3] == 'Rejected' %}selected{% endif %}>Rejected</option>
+                    </select>
+                </form>
+            </td>
+            <td>
+                <a class="del-btn" href="/delete/{{ app[0] }}">Delete</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4" class="empty">No applications found.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</body>
+</html>
